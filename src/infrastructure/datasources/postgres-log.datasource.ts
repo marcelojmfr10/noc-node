@@ -5,33 +5,32 @@ import { PrismaClient, SeverityLevel } from "../../generated/prisma";
 const prismaClient = new PrismaClient();
 
 const severityEnum = {
-    low: SeverityLevel.LOW,
-    high: SeverityLevel.HIGH,
-    medium: SeverityLevel.MEDIUM,
-}
+  low: SeverityLevel.LOW,
+  high: SeverityLevel.HIGH,
+  medium: SeverityLevel.MEDIUM,
+};
 
 export class PostgresLogDataSource implements LogDataSource {
-    async saveLog(log: LogEntity): Promise<void> {
-        const level = severityEnum[log.level];
+  async saveLog(log: LogEntity): Promise<void> {
+    const level = severityEnum[log.level];
 
-        const newLog = await prismaClient.logModel.create({
-            data: {
-                ...log,
-                level
-            }
-        });
-    }
+    const newLog = await prismaClient.logModel.create({
+      data: {
+        ...log,
+        level,
+      },
+    });
+  }
 
-    async getLogs(severityLevel: LogSeverityLevel): Promise<LogEntity[]> {
-        const level = severityEnum[severityLevel];
+  async getLogs(severityLevel: LogSeverityLevel): Promise<LogEntity[]> {
+    const level = severityEnum[severityLevel];
 
-        const logs = await prismaClient.logModel.findMany({
-            where: {
-                level
-            }
-        });
+    const logs = await prismaClient.logModel.findMany({
+      where: {
+        level,
+      },
+    });
 
-        return logs.map(log => LogEntity.fromObject(log));
-    }
-
+    return logs.map((log) => LogEntity.fromObject(log));
+  }
 }

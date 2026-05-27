@@ -1,18 +1,18 @@
-
 import { envs } from "./config/plugins/envs.plugin";
 import { LogModel, MongoDataBase } from "./data/mongo";
 import { PrismaClient } from "./generated/prisma";
 import { Server } from "./presentation/server";
 
-
 (async () => {
-    main();
+  main();
 })();
 
 async function main() {
+  await MongoDataBase.connect({
+    mongoUrl: envs.MONGO_URL,
+    dbName: envs.MONGO_DB_NAME,
+  });
 
-    await MongoDataBase.connect({ mongoUrl: envs.MONGO_URL, dbName: envs.MONGO_DB_NAME });
-
-    Server.start();
-    //console.log(envs);
+  Server.start();
+  //console.log(envs);
 }

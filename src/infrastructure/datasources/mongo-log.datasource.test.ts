@@ -4,49 +4,48 @@ import { LogModel, MongoDataBase } from "../../data/mongo";
 import { MongoLogDataSource } from "./mongo-log.datasource";
 import { LogEntity, LogSeverityLevel } from "../../domain/entities/log.entity";
 
+describe("Pruebas en MongoLogDataSource", () => {
+  const logDataSource = new MongoLogDataSource();
 
-describe('Pruebas en MongoLogDataSource', () => {
+  const log = new LogEntity({
+    level: LogSeverityLevel.medium,
+    message: "test message",
+    origin: "mongo-log.datasoure.test.ts",
+  });
 
-    const logDataSource = new MongoLogDataSource();
-
-    const log = new LogEntity({
-        level: LogSeverityLevel.medium,
-        message: 'test message',
-        origin: 'mongo-log.datasoure.test.ts'
-    })
-
-    beforeAll(async () => {
-        await MongoDataBase.connect({
-            dbName: envs.MONGO_DB_NAME,
-            mongoUrl: envs.MONGO_URL
-        });
+  beforeAll(async () => {
+    await MongoDataBase.connect({
+      dbName: envs.MONGO_DB_NAME,
+      mongoUrl: envs.MONGO_URL,
     });
+  });
 
-    afterEach(async() => {
-        await LogModel.deleteMany();
-    });
+  afterEach(async () => {
+    await LogModel.deleteMany();
+  });
 
-    afterAll(async() => {
-        mongoose.connection.close();
-    });
+  afterAll(async () => {
+    mongoose.connection.close();
+  });
 
-    test('should create a log', async () => {
-        const logSpy = jest.spyOn(console, 'log');
+  test("should create a log", async () => {
+    const logSpy = jest.spyOn(console, "log");
 
-        await logDataSource.saveLog(log);
-        expect(logSpy).toHaveBeenCalled();
-        expect(logSpy).toHaveBeenCalledWith('mongo log created:', expect.any(String));
-    });
+    await logDataSource.saveLog(log);
+    expect(logSpy).toHaveBeenCalled();
+    expect(logSpy).toHaveBeenCalledWith(
+      "mongo log created:",
+      expect.any(String),
+    );
+  });
 
-    test('should get logs', async() => {
-        await logDataSource.saveLog(log);
-        await logDataSource.saveLog(log);
-        await logDataSource.saveLog(log);
+  test("should get logs", async () => {
+    await logDataSource.saveLog(log);
+    await logDataSource.saveLog(log);
+    await logDataSource.saveLog(log);
 
-        const logs = await logDataSource.getLogs(LogSeverityLevel.medium);
-        expect(logs.length).toBe(3);
-        expect(logs[0].level).toBe(LogSeverityLevel.medium);
-
-    });
-
+    const logs = await logDataSource.getLogs(LogSeverityLevel.medium);
+    expect(logs.length).toBe(3);
+    expect(logs[0].level).toBe(LogSeverityLevel.medium);
+  });
 });
